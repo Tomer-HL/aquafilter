@@ -1,11 +1,8 @@
 import { useState, useEffect } from 'react'
 import {
-  Droplet, Droplets, Filter, ShieldCheck, Award, Wrench, Sparkles,
-  Search, Phone, Menu, X, Globe, Check, Gift, Flame, WashingMachine, ShowerHead,
-  ArrowRight, ArrowLeft, Star, MapPin, Clock, Mail, Facebook, Instagram,
+  Droplet, Droplets, Filter, ShieldCheck, Award, Wrench, Sparkles, Search, Phone, Check, Flame, WashingMachine, ShowerHead, ArrowRight, ArrowLeft,
 } from 'lucide-react'
 import { content } from './i18n.js'
-import { LEGAL } from './legal.js'
 import { WhatsAppIcon } from './icons.jsx'
 import Questionnaire from './Questionnaire.jsx'
 import Accessibility from './Accessibility.jsx'
@@ -16,26 +13,14 @@ import HeroStudio from './HeroStudio.jsx'
 import GlassTitle from './GlassTitle.jsx'
 import Reviews from './Reviews.jsx'
 import TrustStats from './TrustStats.jsx'
+import { waLink, PHONE } from './contact.js'
+import Header from './Header.jsx'
+import Footer from './Footer.jsx'
+import ProductModal from './ProductModal.jsx'
+import ImageLightbox from './ImageLightbox.jsx'
+import LegalModal from './LegalModal.jsx'
 import './App.css'
 
-const WA_URL = 'https://wa.me/972506830881'   // WhatsApp destination (unchanged)
-// WhatsApp link with a ready-to-send message in the page language
-const waLink = (text) => `${WA_URL}?text=${encodeURIComponent(text)}`
-const PHONE = '0506830881'
-
-// Maps banner-benefit keys → matching Lucide icons (kept semantically close to
-// the original banner icons: drop / faucet-pipes / boiler / savings).
-const benefitIconMap = { drop: Droplets, pipes: ShowerHead, boiler: Flame, savings: WashingMachine }
-
-// Single nav model — one label per real on-page section, shared by the
-// desktop bar and the mobile drawer so every link leads somewhere distinct.
-const NAV = [
-  { key: 'catalog', href: '#tiers' },
-  { key: 'whole',   href: '#categories' },
-  { key: 'sale',    href: '#main-filter', sale: true },
-  { key: 'finder',  href: '#finder' },
-  { key: 'about',   href: '#about' },
-]
 
 const tierIcons = [Droplets, Filter, Droplet, ShieldCheck, Filter]
 const featureIcons = [Sparkles, Award, Wrench, ShieldCheck]
@@ -49,8 +34,6 @@ export default function App() {
   const [annIdx, setAnnIdx] = useState(0)
   const [details, setDetails] = useState(null)  // product-details modal (level 1)
   const [zoom, setZoom] = useState(null)         // enlarged image lightbox (level 2)
-  const [nlEmail, setNlEmail] = useState('')
-  const [nlDone, setNlDone] = useState(false)
   const [legal, setLegal] = useState(null)       // 'privacy' | 'a11y' | null
   // Mobile (≤760px) shows the 3D coverflow carousel; wider screens keep the grid
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches)
@@ -101,51 +84,7 @@ export default function App() {
         </div>
       </div>
 
-      {/* Header */}
-      <header className="header">
-        <div className="container header-inner">
-          <a className="brand" href="#top" aria-label={t.brand.name}>
-            <img className="brand-logo" src="/logo.png" alt={t.brand.name} width="52" height="52" />
-            <span className="brand-text">
-              <span className="brand-name">{t.brand.name}</span>
-              <span className="brand-tag">{t.brand.tagline}</span>
-            </span>
-          </a>
-
-          <nav className="main-nav" aria-label="Main">
-            {NAV.filter(n => t.nav[n.key]).map(n => (
-              <a key={n.key} href={n.href} className={n.sale ? 'sale' : undefined}>{t.nav[n.key]}</a>
-            ))}
-          </nav>
-
-          <div className="header-actions">
-            <a className="phone-pill" href="tel:0506830881"><Phone size={17} /><span>{t.header.phone}</span></a>
-            <button className="lang-toggle" onClick={toggleLang} aria-label="Switch language">
-              <Globe size={16} /> {lang === 'he' ? 'EN' : 'עב'}
-            </button>
-            <button className="icon-btn burger" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu size={22} /></button>
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile drawer */}
-      <div className={`drawer-backdrop${menuOpen ? ' open' : ''}`} onClick={() => setMenuOpen(false)} />
-      <aside className={`drawer${menuOpen ? ' open' : ''}`} aria-hidden={!menuOpen}>
-        <div className="drawer-head">
-          <span className="brand">
-            <img className="brand-logo sm" src="/logo.png" alt={t.brand.name} width="42" height="42" />
-            <span className="brand-text"><span className="brand-name">{t.brand.name}</span><span className="brand-tag">{t.brand.tagline}</span></span>
-          </span>
-          <button className="icon-btn" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={22} /></button>
-        </div>
-        {NAV.filter(n => t.nav[n.key]).map(n => (
-          <a key={n.key} href={n.href} className={n.sale ? 'sale' : undefined} onClick={() => setMenuOpen(false)}>{t.nav[n.key]}</a>
-        ))}
-        <button className="lang-toggle" style={{ marginTop: 14 }} onClick={toggleLang}>
-          <Globe size={16} /> {t.label === 'עברית' ? 'Switch to English' : 'עבור לעברית'}
-        </button>
-      </aside>
-
+      <Header t={t} lang={lang} onToggleLang={toggleLang} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
       <main id="top">
         {/* Hero */}
         <section className="hero">
@@ -326,157 +265,13 @@ export default function App() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="footer">
-        <div className="container">
-          <div className="newsletter">
-            <h3>{t.footer.newsletter}</h3>
-            <form onSubmit={e => { e.preventDefault(); setNlDone(true); setNlEmail('') }}>
-              <label className="sr-only" htmlFor="nl-email">{t.footer.emailPh}</label>
-              <input
-                id="nl-email" type="email" placeholder={t.footer.emailPh}
-                value={nlEmail}
-                onChange={e => { setNlEmail(e.target.value); if (nlDone) setNlDone(false) }}
-                required autoComplete="email"
-              />
-              <button className="btn" type="submit">{t.footer.subscribe}</button>
-            </form>
-            <p className="newsletter-msg" role="status" aria-live="polite">
-              {nlDone ? t.footer.subscribed : ''}
-            </p>
-          </div>
+      <Footer t={t} lang={lang} onLegal={setLegal} />
 
-          <div className="foot-grid">
-            <div className="foot-brand">
-              <span className="brand">
-                <img className="brand-logo sm" src="/logo.png" alt={t.brand.name} width="44" height="44" />
-                <span className="brand-text"><span className="brand-name">{t.brand.name}</span><span className="brand-tag">{t.brand.tagline}</span></span>
-              </span>
-              <p>{t.footer.tagline}</p>
-              <div className="foot-social">
-                <a href="#top" aria-label="Facebook"><Facebook size={18} /></a>
-                <a href="#top" aria-label="Instagram"><Instagram size={18} /></a>
-                <a className="foot-wa" href={waLink(t.waMessage)} target="_blank" rel="noopener noreferrer"
-                   aria-label={t.waLabel}><WhatsAppIcon size={18} /></a>
-              </div>
-            </div>
-            <div className="foot-col">
-              <h4>{t.footer.colShop}</h4>
-              <ul>{t.footer.shopLinks.map(l => <li key={l}><a href="#tiers">{l}</a></li>)}</ul>
-            </div>
-            <div className="foot-col">
-              <h4>{t.footer.colInfo}</h4>
-              <ul>{t.footer.infoLinks.map(l => <li key={l}><a href="#about">{l}</a></li>)}</ul>
-            </div>
-            <div className="foot-col foot-contact">
-              <h4>{t.footer.colContact}</h4>
-              <a className="line" href="tel:0506830881"><Phone size={16} /> {t.header.phone}</a>
-              <div className="line"><MapPin size={16} /> {t.footer.address}</div>
-              <div className="line"><Clock size={16} /> {t.footer.hours}</div>
-              <div className="line"><Mail size={16} /> info@am-filters.co.il</div>
-            </div>
-          </div>
+      {details && <ProductModal t={t} details={details} onClose={() => setDetails(null)} onZoom={setZoom} />}
 
-          <div className="foot-bottom">
-            <span>© {new Date().getFullYear()} {t.brand.name} · {t.footer.rights}</span>
-            <span className="foot-legal">
-              <button className="foot-legal-link" onClick={() => setLegal('privacy')}>{LEGAL[lang].privacyTitle}</button>
-              <span aria-hidden="true">·</span>
-              <button className="foot-legal-link" onClick={() => setLegal('a11y')}>{LEGAL[lang].a11yTitle}</button>
-            </span>
-          </div>
-        </div>
-      </footer>
+      {zoom && <ImageLightbox t={t} zoom={zoom} onClose={() => setZoom(null)} />}
 
-      {/* Product details modal (level 1) — full banner information */}
-      {details && (
-        <div className="pdetail" role="dialog" aria-modal="true" aria-labelledby="pd-title" onClick={() => setDetails(null)}>
-          <div className="pdetail-panel" onClick={e => e.stopPropagation()}>
-            <button className="pdetail-close" onClick={() => setDetails(null)} aria-label={t.close}><X size={24} /></button>
-            <div className="pdetail-grid">
-              <div className="pdetail-media-col">
-                <button className="pdetail-media" onClick={() => setZoom(details)} aria-label={t.mainFilters.zoomHint}>
-                  <span className="model-water" aria-hidden="true" />
-                  <img src={details.img} alt={details.name} />
-                  <span className="zoom-hint" aria-hidden="true"><Search size={16} /></span>
-                </button>
-                <p className="pdetail-hint">{t.mainFilters.zoomHint}</p>
-                <p className="pdetail-disclaimer">*{t.mainFilters.disclaimer}</p>
-              </div>
-
-              <div className="pdetail-info">
-                <h2 id="pd-title">{details.name}</h2>
-                {details.model && <span className="pdetail-model">{details.model}</span>}
-                <p className="pdetail-desc">{details.bannerDesc}</p>
-
-                <div className="pdetail-tags">
-                  <span className="ptag ptag-warranty"><ShieldCheck size={15} /> {details.warranty}</span>
-                  <span className="ptag"><Wrench size={15} /> {t.mainFilters.install}</span>
-                  {details.origin?.map((o, j) => <span className="ptag ptag-il" key={'o'+j}><Award size={15} /> {o}</span>)}
-                </div>
-
-                <div className="pdetail-gift"><Gift size={18} /> <b>{t.mainFilters.giftLabel}</b> {t.mainFilters.gift}</div>
-
-                <h3 className="pdetail-subhead">{t.mainFilters.benefitsHead}</h3>
-                <ul className="pdetail-benefits">
-                  {t.mainFilters.benefits.map((b, j) => {
-                    const Icon = benefitIconMap[b.icon] || Check
-                    return <li key={j}><span className="pb-ic"><Icon size={18} /></span> {b.label}</li>
-                  })}
-                </ul>
-
-                <div className="pdetail-certs">
-                  <span className="pdetail-certs-label">{t.mainFilters.certsLabel}:</span>
-                  {details.certs.map((c, j) => <span className="pcert" key={j}>{c}</span>)}
-                </div>
-
-                <div className="pdetail-actions">
-                  <a className="btn btn-primary" href="tel:0506830881"><Phone size={16} /> {t.mainFilters.orderCta}</a>
-                  <a className="btn btn-ghost" href={t.mainFilters.madragUrl} target="_blank" rel="noopener noreferrer"><Star size={16} /> {t.mainFilters.madragLabel}</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Enlarged product image (level 2) — opened from the details modal */}
-      {zoom && (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label={zoom.name} onClick={() => setZoom(null)}>
-          <button className="lightbox-close" onClick={() => setZoom(null)} aria-label={t.close}><X size={26} /></button>
-          <figure className="lightbox-fig" onClick={e => e.stopPropagation()}>
-            <div className="lightbox-frame">
-              <span className="model-water" aria-hidden="true" />
-              <img src={zoom.img} alt={zoom.name} />
-            </div>
-            <figcaption>{zoom.name}</figcaption>
-          </figure>
-        </div>
-      )}
-
-      {/* Legal modal — privacy policy / accessibility statement */}
-      {legal && (() => {
-        const L = LEGAL[lang]
-        const isPriv = legal === 'privacy'
-        const title = isPriv ? L.privacyTitle : L.a11yTitle
-        const updated = isPriv ? L.privacyUpdated : L.a11yUpdated
-        const sections = isPriv ? L.privacy : L.a11y
-        return (
-          <div className="legal" role="dialog" aria-modal="true" aria-labelledby="legal-title" onClick={() => setLegal(null)}>
-            <div className="legal-panel" onClick={e => e.stopPropagation()}>
-              <button className="pdetail-close" onClick={() => setLegal(null)} aria-label={t.close}><X size={24} /></button>
-              <h2 id="legal-title">{title}</h2>
-              <p className="legal-updated">{updated}</p>
-              {sections.map((sec, i) => (
-                <section className="legal-sec" key={i}>
-                  <h3>{sec.h}</h3>
-                  {sec.p.map((para, j) => <p key={j}>{para}</p>)}
-                </section>
-              ))}
-            </div>
-          </div>
-        )
-      })()}
+      {legal && <LegalModal t={t} lang={lang} legal={legal} onClose={() => setLegal(null)} />}
 
       {/* Floating WhatsApp button (opens chat in a new tab) */}
       <a className="wa-fab" href={waLink(t.waMessage)} target="_blank" rel="noopener noreferrer" aria-label={t.waLabel}>
