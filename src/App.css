@@ -1082,3 +1082,12 @@ a.line:hover { color: #7fd4f5; }
   .hero-copy > .lead { margin-top: 0; max-width: 34ch; font-size: clamp(19px, 1.65vw, 24px); line-height: 1.7; }
   .hero-copy > .hero-cta { margin-top: 0; padding-top: 0; }
 }
+
+/* ---- Touch targets: at least 24px everywhere (WCAG 2.5.8), 44px on touch screens ---- */
+.review-more, .cat .cat-link, .foot-legal-link, .foot-col a, .phone-pill { display: inline-flex; align-items: center; min-height: 24px; }
+.cf-dot { position: relative; }
+.cf-dot::after { content: ""; position: absolute; inset: -9px -3px; } /* bigger hit area, same look */
+@media (pointer: coarse) {
+  .review-more, .cat .cat-link, .foot-legal-link, .foot-col a, .phone-pill { min-height: 44px; }
+  .foot-col ul { gap: 0; }
+}

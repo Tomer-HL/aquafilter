@@ -2,7 +2,7 @@
 :root {
   /* Brand — water blue */
   --c-primary: #0a9bd6;
-  --c-primary-dark: #0782b8;
+  --c-primary-dark: #0675a8;  /* darkened from #0782b8 to reach 4.5:1 as text on white and on the pale section backgrounds */
   --c-primary-darker: #075e86;
   --c-primary-soft: #e7f6fc;
   --c-primary-soft-2: #d3edf9;
