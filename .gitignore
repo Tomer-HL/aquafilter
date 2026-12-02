@@ -4,3 +4,10 @@ dist
 
 _restore/
 Claude outputs/
+
+# local secrets / env files
+.env
+.env.*
+!.env.example
+.vercel/
+*.log
