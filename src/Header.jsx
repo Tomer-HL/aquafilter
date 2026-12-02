@@ -1,4 +1,4 @@
-import { Droplet, Phone, Menu, X, Globe } from 'lucide-react'
+import { Phone, Menu, X, Globe } from 'lucide-react'
 
 // Single nav model — one label per real on-page section, shared by the
 // desktop bar and the mobile drawer so every link leads somewhere distinct.

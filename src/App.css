@@ -1084,10 +1084,10 @@ a.line:hover { color: #7fd4f5; }
 }
 
 /* ---- Touch targets: at least 24px everywhere (WCAG 2.5.8), 44px on touch screens ---- */
-.review-more, .cat .cat-link, .foot-legal-link, .foot-col a, .phone-pill { display: inline-flex; align-items: center; min-height: 24px; }
+.review-more, .cat .cat-link, .foot-legal-link, .foot-col li a, .phone-pill { display: inline-flex; align-items: center; min-height: 24px; }
 .cf-dot { position: relative; }
-.cf-dot::after { content: ""; position: absolute; inset: -9px -3px; } /* bigger hit area, same look */
+.cf-dot::after { content: ""; position: absolute; inset: -8px -3px; } /* 24px-tall hit area, same look (prev/next buttons give the same function) */
 @media (pointer: coarse) {
-  .review-more, .cat .cat-link, .foot-legal-link, .foot-col a, .phone-pill { min-height: 44px; }
+  .review-more, .cat .cat-link, .foot-legal-link, .foot-col li a, .phone-pill { min-height: 44px; }
   .foot-col ul { gap: 0; }
 }
