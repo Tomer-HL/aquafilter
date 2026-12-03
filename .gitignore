@@ -11,3 +11,4 @@ Claude outputs/
 !.env.example
 .vercel/
 *.log
+.trash/
